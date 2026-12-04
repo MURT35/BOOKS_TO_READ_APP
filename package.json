@@ -1,0 +1,22 @@
+{
+  "name": "book-to-read",
+  "version": "1.0.0",
+  "description": "book to read is an applacition that help u to choose books to read",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/MURT35/BOOKS_TO_READ_APP.git"
+  },
+  "license": "ISC",
+  "author": "",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node --env-file .env index.js"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "helmet": "^8.3.0",
+    "pg": "^8.23.1"
+  }
+}
