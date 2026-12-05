@@ -25,8 +25,6 @@ const db= new Pool({
     console.error("Error connecting to the database", error);
   }
 
-
-
 const app = express();
 app.use(helmet());
 app.use(express.json());
