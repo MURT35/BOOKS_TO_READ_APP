@@ -5,7 +5,7 @@ export function requireAuth(req,res,next){
     if(!header || !header.startsWith("bearer")){
         return res.status(401).json({error:"Unauthorized"})
     }
-    const token = header.split("Bearer".length)
+    const token = header.split("bearer ")[1]
     try {
         const payload = jwt.verify(token,process.env.JWT_SECRET)
         req.user = {
