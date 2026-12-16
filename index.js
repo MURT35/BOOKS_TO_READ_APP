@@ -3,6 +3,7 @@ import helmet from "helmet";
 import db from './utils/db.js'
 import authRoutes from './routes/auth.js';
 import booksRoutes from './routes/books.js';
+import userRoutes from './routes/user.js';
 
 
 //Database connection
@@ -19,6 +20,8 @@ app.use(helmet());
 app.use(express.json());
 app.use("/api/auth", authRoutes);
 app.use("/api/books", booksRoutes);
+app.use("/api/users", userRoutes);
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}...`);
 });
+ 

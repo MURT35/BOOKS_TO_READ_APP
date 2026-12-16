@@ -35,7 +35,7 @@ const user = result.rows[0]
 if(!user|| !await bcrypt.compare(password,user.password)){
     return res.status(401).json({error:"Invalid email or password"})
 }
-const token = jwt.sign({userId:user.id,email:user.email},process.env.JWT_SECRET,{expiresIn:"1h"})
+const token = jwt.sign({user_id:user.user_id,email:user.email,role:user.role},process.env.JWT_SECRET,{expiresIn:"1h"})
 return res.status(200).json({token})
     
    } catch (error) {
