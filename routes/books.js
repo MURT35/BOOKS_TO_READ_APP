@@ -28,6 +28,11 @@ const bookBodyRules = [
     .optional({ values: "null" })
     .isString()
     .withMessage("Description must be text"),
+  body("cover")
+    .optional({ values: "null" })
+    .trim()
+    .isLength({ max: 255 })
+    .withMessage("Cover must be at most 255 characters"),
 ];
 
 router.get(
@@ -67,7 +72,7 @@ router.get(
       }
 
       let sql =
-        "SELECT book_id, title, date_added, category, description FROM books";
+        "SELECT book_id, title, date_added, category, description, cover FROM books";
       if (conditions.length > 0) {
         sql += ` WHERE ${conditions.join(" AND ")}`;
       }
@@ -103,7 +108,7 @@ router.get(
     try {
       const values = [req.user.user_id];
       let sql = `
-        SELECT b.book_id, b.title, b.date_added, b.category, b.description
+        SELECT b.book_id, b.title, b.date_added, b.category, b.description, b.cover
         FROM books b
         LEFT JOIN reading_status rs
           ON rs.book_id = b.book_id AND rs.user_id = $1
@@ -125,7 +130,7 @@ router.get(
 router.get("/:id", requireAuth, bookIdRule, validate, async (req, res, next) => {
   try {
     const result = await db.query(
-      "SELECT book_id, title, date_added, category, description FROM books WHERE book_id = $1",
+      "SELECT book_id, title, date_added, category, description, cover FROM books WHERE book_id = $1",
       [req.params.id]
     );
     const book = result.rows[0];
@@ -147,10 +152,11 @@ router.post(
     const title = req.body.title.trim();
     const category = req.body.category.trim();
     const description = req.body.description ?? null;
+    const cover = req.body.cover?.trim() ? req.body.cover.trim() : null;
     try {
       const result = await db.query(
-        "INSERT INTO books (title, category, description) VALUES ($1, $2, $3) RETURNING book_id, title, date_added, category, description",
-        [title, category, description]
+        "INSERT INTO books (title, category, description, cover) VALUES ($1, $2, $3, $4) RETURNING book_id, title, date_added, category, description, cover",
+        [title, category, description, cover]
       );
       return res.status(201).json(result.rows[0]);
     } catch (error) {
@@ -170,15 +176,20 @@ router.put(
     const category = req.body.category.trim();
     const description =
       req.body.description === undefined ? null : req.body.description;
+    const cover =
+      req.body.cover === undefined || req.body.cover === null
+        ? null
+        : req.body.cover.trim() || null;
     try {
       const result = await db.query(
         `UPDATE books
          SET title = $1,
              category = $2,
-             description = COALESCE($3, description)
-         WHERE book_id = $4
-         RETURNING book_id, title, date_added, category, description`,
-        [title, category, description, req.params.id]
+             description = COALESCE($3, description),
+             cover = COALESCE($4, cover)
+         WHERE book_id = $5
+         RETURNING book_id, title, date_added, category, description, cover`,
+        [title, category, description, cover, req.params.id]
       );
       const book = result.rows[0];
       if (!book) {

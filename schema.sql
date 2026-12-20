@@ -35,7 +35,8 @@ CREATE TABLE public.books (
     title character varying(255) NOT NULL,
     date_added timestamp with time zone DEFAULT now() NOT NULL,
     category character varying(100) NOT NULL,
-    description text
+    description text,
+    cover character varying(255)
 );
 
 
